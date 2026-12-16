@@ -107,12 +107,12 @@
     display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);
     background:#fff;align-items:stretch;
   }
-  select,input[type=text]{
+  select,input[type=text],input[type=number],input[type=date]{
     font:inherit;color:inherit;background:#fff;
     border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none;
     transition:border-color .15s,box-shadow .15s;
   }
-  select:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  select:focus,input[type=text]:focus,input[type=number]:focus,input[type=date]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
   select{flex:0 0 auto;font-size:13.5px;font-weight:600;padding-right:8px}
   .composer input[type=text]{flex:1 1 auto;min-width:0}
   button.btn{
@@ -165,6 +165,7 @@
   .owner.형님{background:#fff2e6;color:#a45c00}
   .owner.멋쟁이{background:#eef0ff;color:#4338ca}
   .owner.뮤즈{background:#fdeef5;color:#a3216e}
+  .owner.멋쟁이강사{background:#e3f6ef;color:#0b7a57}
   .task select.status{font-size:12.5px;font-weight:700;padding:6px 8px;border-radius:999px}
   .st-대기{color:var(--ink-2);background:#f4f6fa}
   .st-진행중{color:var(--warn);background:#fff7e6;border-color:#ffe2a8}
@@ -174,6 +175,75 @@
     line-height:1;padding:6px;border-radius:8px;
   }
   .task .del:hover{background:#fdeaea;color:var(--danger)}
+
+  /* ── revenue dashboard ── */
+  .rev-card{margin-bottom:16px}
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    padding:14px 16px 6px;
+  }
+  @media (max-width:760px){ .stats{grid-template-columns:1fr} }
+  .stat{
+    border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+    background:linear-gradient(160deg,#fbfcff,#f4f6fe);min-width:0;
+  }
+  .stat .label{font-size:12px;font-weight:700;color:var(--ink-3);display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
+  .stat .label .stat-month{font-weight:600;color:var(--ink-3)}
+  .stat .value{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .stat .sub{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+  .stat.total .value{color:var(--accent)}
+  .stat.month .value{color:var(--ok)}
+  .progress{height:8px;border-radius:999px;background:#e3e7f4;overflow:hidden;margin-top:8px}
+  .progress>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#818cf8,#4f46e5);transition:width .35s ease}
+  .goal-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+  .goal-row .sub{margin-top:0}
+  .linkbtn{
+    border:0;background:none;padding:2px 4px;font:inherit;font-size:11.5px;font-weight:700;
+    color:var(--accent);cursor:pointer;border-radius:6px;white-space:nowrap;
+  }
+  .linkbtn:hover{background:var(--accent-soft);text-decoration:underline}
+  .goal-form{display:flex;gap:6px;margin-top:8px}
+  .goal-form[hidden]{display:none}
+  .goal-form input{flex:1 1 auto;min-width:0;padding:6px 9px;font-size:13px;border-radius:8px}
+  button.btn.small{padding:6px 11px;font-size:12.5px;border-radius:8px}
+
+  .rev-form{
+    display:grid;grid-template-columns:1.5fr auto 1fr 1.3fr auto auto;gap:8px;
+    padding:14px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fcfdff;
+  }
+  .rev-form>*{min-width:0}
+  .rev-form #revAmount{text-align:right}
+  @media (max-width:820px){
+    .rev-form{grid-template-columns:1fr 1fr}
+    .rev-form #revTitle{grid-column:1/-1}
+    .rev-form #revNote{grid-column:1/-1}
+    .rev-form #revDate{grid-column:1/-1}
+    .rev-form button.btn{grid-column:1/-1}
+  }
+
+  .rev-list{
+    padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;
+    max-height:min(46vh,420px);min-height:150px;overflow-y:auto;
+  }
+  .rev{
+    display:flex;align-items:center;gap:10px;
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;
+  }
+  .rev .r-date{flex:0 0 86px;font-size:12px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .rev .r-body{flex:1 1 auto;min-width:0}
+  .rev .r-title{font-weight:600;word-break:break-word}
+  .rev .r-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .rev .r-note{font-size:11.5px;color:var(--ink-3);word-break:break-word}
+  .rev .r-amount{flex:0 0 auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ok);white-space:nowrap}
+  .rev .del{
+    border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:15px;
+    line-height:1;padding:6px;border-radius:8px;flex:0 0 auto;
+  }
+  .rev .del:hover{background:#fdeaea;color:var(--danger)}
+  @media (max-width:560px){
+    .rev{flex-wrap:wrap;gap:4px 10px}
+    .rev .r-date{flex:1 1 100%;font-size:11px}
+  }
 
   /* ── link panel ── */
   details.info{
@@ -242,6 +312,60 @@
   </header>
 
   <div id="banner" role="alert"></div>
+
+  <!-- ───────── 수익 대시보드 ───────── -->
+  <section class="card rev-card" aria-labelledby="revTitleHead">
+    <div class="card-head">
+      <h2 id="revTitleHead">💰 수익 대시보드</h2>
+      <span class="count" id="revCount">0</span>
+      <span class="hint">실시간 집계</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat total">
+        <div class="label">총 누적 수익</div>
+        <div class="value" id="statTotal">0원</div>
+        <div class="sub" id="statTotalSub">아직 기록된 수익이 없습니다</div>
+      </div>
+      <div class="stat month">
+        <div class="label">이번 달 수익 <span class="stat-month" id="statMonthLabel"></span></div>
+        <div class="value" id="statMonth">0원</div>
+        <div class="sub" id="statMonthSub">이번 달 기록 없음</div>
+      </div>
+      <div class="stat goal">
+        <div class="label">이번 달 목표 달성률</div>
+        <div class="value" id="statPct">0%</div>
+        <div class="progress" aria-hidden="true"><i id="goalBar"></i></div>
+        <div class="goal-row">
+          <span class="sub" id="goalSub">목표 1,000,000원</span>
+          <button class="linkbtn" type="button" id="goalEditBtn">목표 변경</button>
+        </div>
+        <form class="goal-form" id="goalForm" hidden autocomplete="off">
+          <input type="number" id="goalInput" min="1" step="1000" inputmode="numeric" aria-label="월 목표 금액(원)" placeholder="목표 금액(원)">
+          <button class="btn small" type="submit">저장</button>
+          <button class="btn ghost small" type="button" id="goalCancel">취소</button>
+        </form>
+      </div>
+    </div>
+
+    <form class="rev-form" id="revForm" autocomplete="off">
+      <input type="text" id="revTitle" placeholder="항목명 (예: 유튜브 쇼츠)" aria-label="항목명" maxlength="100">
+      <select id="revOwner" aria-label="담당자">
+        <option>멋쟁이</option>
+        <option>멋쟁이강사</option>
+        <option>뮤즈</option>
+        <option>형님</option>
+      </select>
+      <input type="number" id="revAmount" placeholder="금액(원)" aria-label="금액(원)" min="1" step="1" inputmode="numeric">
+      <input type="text" id="revNote" placeholder="메모 (선택)" aria-label="메모" maxlength="200">
+      <input type="date" id="revDate" aria-label="날짜">
+      <button class="btn" type="submit" id="revAdd">수익 추가</button>
+    </form>
+
+    <div class="rev-list" id="revList" aria-live="polite">
+      <div class="empty" id="revEmpty"><b>💰</b>아직 기록된 수익이 없습니다. 첫 수익이 들어오면 여기에 실시간으로 집계됩니다.</div>
+    </div>
+  </section>
 
   <div class="grid">
 
@@ -316,6 +440,10 @@
         <dd><a id="msgRest" href="#" target="_blank" rel="noopener">—</a></dd>
         <dt>할 일 REST</dt>
         <dd><a id="taskRest" href="#" target="_blank" rel="noopener">—</a></dd>
+        <dt>수익 REST</dt>
+        <dd><a id="revRest" href="#" target="_blank" rel="noopener">—</a></dd>
+        <dt>수익 목표</dt>
+        <dd><a id="goalRest" href="#" target="_blank" rel="noopener">—</a></dd>
       </dl>
 
       <h3>데이터 구조</h3>
@@ -332,7 +460,21 @@
   "owner": "형님",
   "status": "대기",          // 대기 | 진행중 | 완료
   "ts": 1797388800000
-}</span></pre>
+}
+
+// /revenue/{pushId}
+{
+  "title": "유튜브 쇼츠",
+  "owner": "멋쟁이",         // 멋쟁이 | 멋쟁이강사 | 뮤즈 | 형님
+  "amount": 15000,           // 원(숫자)
+  "note": "12월 정산",
+  "date": "2026-12-16",      // 선택 (없으면 ts 기준)
+  "ts": 1797388800000
+}
+
+// /revenue_meta/monthlyGoal
+1000000                      // 이번 달 목표 금액(원)
+</span></pre>
 
       <h3>REST API 예시 (뮤즈 · 외부 도구 연동용)</h3>
       <pre><button class="copy" type="button">복사</button><span class="code" id="curlSample">—</span></pre>
@@ -422,6 +564,10 @@ $("msgRest").textContent = DB_URL.replace("https://", "") + "/messages.json";
 $("msgRest").href = DB_URL + "/messages.json";
 $("taskRest").textContent = DB_URL.replace("https://", "") + "/tasks.json";
 $("taskRest").href = DB_URL + "/tasks.json";
+$("revRest").textContent = DB_URL.replace("https://", "") + "/revenue.json";
+$("revRest").href = DB_URL + "/revenue.json";
+$("goalRest").textContent = DB_URL.replace("https://", "") + "/revenue_meta/monthlyGoal.json";
+$("goalRest").href = DB_URL + "/revenue_meta/monthlyGoal.json";
 
 $("curlSample").textContent = `# 메시지 읽기
 curl '${DB_URL}/messages.json'
@@ -439,7 +585,20 @@ curl -X POST '${DB_URL}/tasks.json' \\
 # 할 일 상태 바꾸기 (key는 읽어 온 pushId)
 curl -X PATCH '${DB_URL}/tasks/<key>.json' \\
   -H 'Content-Type: application/json' \\
-  -d '{"status":"완료"}'`;
+  -d '{"status":"완료"}'
+
+# 수익 추가
+curl -X POST '${DB_URL}/revenue.json' \\
+  -H 'Content-Type: application/json' \\
+  -d '{"title":"유튜브 쇼츠","owner":"멋쟁이","amount":15000,"note":"12월 정산","ts":${Date.now()}}'
+
+# 수익 내역 삭제 (key는 읽어 온 pushId)
+curl -X DELETE '${DB_URL}/revenue/<key>.json'
+
+# 이번 달 목표 금액 바꾸기
+curl -X PUT '${DB_URL}/revenue_meta/monthlyGoal.json' \\
+  -H 'Content-Type: application/json' \\
+  -d '1000000'`;
 
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest("pre .copy");
@@ -487,6 +646,7 @@ function renderMessages(){
   $("msgCount").textContent = messages.length;
   if (!messages.length){
     chatEmpty.style.display = "";
+    msgList.replaceChildren(chatEmpty);
     return;
   }
   chatEmpty.style.display = "none";
@@ -519,7 +679,7 @@ function renderMessages(){
     row.append(meta, bubble);
     frag.appendChild(row);
   }
-  msgList.replaceChildren(frag);
+  msgList.replaceChildren(chatEmpty, frag);
   msgList.scrollTop = msgList.scrollHeight;
 }
 
@@ -590,6 +750,7 @@ function renderTasks(){
     taskEmpty.innerHTML = tasks.length
       ? "<b>🔍</b>이 상태의 할 일이 없습니다."
       : "<b>📝</b>등록된 할 일이 없습니다.";
+    taskList.replaceChildren(taskEmpty);
     return;
   }
   taskEmpty.style.display = "none";
@@ -635,7 +796,7 @@ function renderTasks(){
     row.append(body, status, del);
     frag.appendChild(row);
   }
-  taskList.replaceChildren(frag);
+  taskList.replaceChildren(taskEmpty, frag);
 }
 
 async function setStatus(t, status){
@@ -696,7 +857,221 @@ $("filters").addEventListener("click", (e) => {
   renderTasks();
 });
 
-/* ── 6. 시작 ───────────────────────────────────────── */
+/* ── 6. 수익 대시보드 ─────────────────────────────── */
+let revenue = [];              // [{key, title, owner, amount, note, date, ts, clientTs}]
+let monthlyGoal = 1000000;
+const revList = $("revList");
+const revEmpty = $("revEmpty");
+
+function fmtWon(n){
+  return Number(n || 0).toLocaleString("ko-KR") + "원";
+}
+function pctText(p){
+  const r = p >= 100 ? Math.round(p) : Math.round(p * 10) / 10;
+  return r.toLocaleString("ko-KR") + "%";
+}
+function validDateStr(s){
+  return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "";
+}
+function revDateStr(r){
+  const d = validDateStr(r.date);
+  if (d) return d;
+  const ms = timeOf(r.ts) || timeOf(r.clientTs);
+  if (!ms) return "";
+  const dt = new Date(ms);
+  return `${dt.getFullYear()}-${two(dt.getMonth() + 1)}-${two(dt.getDate())}`;
+}
+function revSortMs(r){
+  const d = revDateStr(r);
+  if (d){ const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).getTime(); }
+  return timeOf(r.ts) || timeOf(r.clientTs);
+}
+
+onValue(ref(db, "revenue"), (snap) => {
+  const out = [];
+  snap.forEach((child) => {
+    const v = child.val() || {};
+    out.push({
+      key: child.key,
+      title: v.title || "(항목 없음)",
+      owner: v.owner || "형님",
+      amount: Number(v.amount) || 0,
+      note: v.note || "",
+      date: validDateStr(v.date),
+      ts: timeOf(v.ts),
+      clientTs: timeOf(v.clientTs)
+    });
+  });
+  out.sort((a, b) => revSortMs(b) - revSortMs(a) || (timeOf(b.ts) + timeOf(b.clientTs)) - (timeOf(a.ts) + timeOf(a.clientTs)));
+  revenue = out;
+  renderRevenue();
+}, (err) => {
+  showError("수익 내역을 읽지 못했습니다: " + err.message + " (보안 규칙 만료 여부를 확인해 주세요)");
+});
+
+onValue(ref(db, "revenue_meta/monthlyGoal"), (snap) => {
+  const v = Number(snap.val());
+  monthlyGoal = (snap.exists() && isFinite(v) && v > 0) ? v : 1000000;
+  renderRevenue();
+}, (err) => {
+  showError("목표 금액을 읽지 못했습니다: " + err.message);
+});
+
+function renderRevenue(){
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${two(now.getMonth() + 1)}`;
+  const monthLabel = `${now.getFullYear()}년 ${now.getMonth() + 1}월`;
+
+  let total = 0, month = 0, monthCount = 0;
+  for (const r of revenue){
+    total += r.amount;
+    if (revDateStr(r).slice(0, 7) === thisMonth){ month += r.amount; monthCount++; }
+  }
+  $("revCount").textContent = revenue.length;
+  $("statTotal").textContent = fmtWon(total);
+  $("statTotalSub").textContent = revenue.length ? `내역 ${revenue.length}건 합계` : "아직 기록된 수익이 없습니다";
+  $("statMonthLabel").textContent = `(${monthLabel})`;
+  $("statMonth").textContent = fmtWon(month);
+  $("statMonthSub").textContent = monthCount ? `이번 달 ${monthCount}건` : "이번 달 기록 없음";
+
+  const pct = monthlyGoal > 0 ? (month / monthlyGoal) * 100 : 0;
+  $("statPct").textContent = pctText(pct);
+  $("goalBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
+  $("goalSub").textContent = `목표 ${fmtWon(monthlyGoal)}`;
+
+  for (const el of revList.querySelectorAll(".rev")) el.remove();
+  if (!revenue.length){
+    revEmpty.style.display = "";
+    return;
+  }
+  revEmpty.style.display = "none";
+  const frag = document.createDocumentFragment();
+  for (const r of revenue){
+    const row = document.createElement("div");
+    row.className = "rev";
+
+    const date = document.createElement("span");
+    date.className = "r-date";
+    date.textContent = revDateStr(r) || "날짜 없음";
+
+    const body = document.createElement("div");
+    body.className = "r-body";
+    const title = document.createElement("div");
+    title.className = "r-title";
+    title.textContent = r.title;
+    const meta = document.createElement("div");
+    meta.className = "r-meta";
+    const owner = document.createElement("span");
+    owner.className = "owner " + r.owner;
+    owner.textContent = r.owner;
+    meta.append(owner);
+    if (r.note){
+      const note = document.createElement("span");
+      note.className = "r-note";
+      note.textContent = r.note;
+      meta.append(note);
+    }
+    body.append(title, meta);
+
+    const amount = document.createElement("span");
+    amount.className = "r-amount";
+    amount.textContent = fmtWon(r.amount);
+
+    const del = document.createElement("button");
+    del.className = "del";
+    del.type = "button";
+    del.textContent = "✕";
+    del.title = "수익 내역 삭제";
+    del.setAttribute("aria-label", r.title + " 수익 내역 삭제");
+    del.addEventListener("click", () => deleteRevenue(r));
+
+    row.append(date, body, amount, del);
+    frag.appendChild(row);
+  }
+  revList.appendChild(frag);
+}
+
+async function deleteRevenue(r){
+  if (!confirm(`"${r.title}" 수익 내역(${fmtWon(r.amount)})을 삭제할까요?`)) return;
+  try{
+    await remove(ref(db, "revenue/" + r.key));
+    toast("수익 내역을 삭제했습니다");
+    clearError();
+  }catch(err){
+    showError("수익 내역을 삭제하지 못했습니다: " + err.message);
+  }
+}
+
+$("revForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const titleEl = $("revTitle"), amountEl = $("revAmount"), noteEl = $("revNote"), dateEl = $("revDate");
+  const title = titleEl.value.trim();
+  const amount = Math.round(Number(amountEl.value));
+  const owner = $("revOwner").value;
+  const note = noteEl.value.trim();
+  const date = dateEl.value;
+  if (!title){
+    toast("항목명을 입력해 주세요");
+    titleEl.focus();
+    return;
+  }
+  if (!isFinite(amount) || amount <= 0){
+    toast("금액을 1원 이상으로 입력해 주세요");
+    amountEl.focus();
+    return;
+  }
+  const btn = $("revAdd");
+  btn.disabled = true;
+  try{
+    const node = push(ref(db, "revenue"));
+    const data = { title, owner, amount, note, date, ts: serverTimestamp(), clientTs: Date.now() };
+    if (!date) delete data.date;
+    await set(node, data);
+    titleEl.value = "";
+    amountEl.value = "";
+    noteEl.value = "";
+    toast("수익 내역을 추가했습니다");
+    clearError();
+    titleEl.focus();
+  }catch(err){
+    showError("수익 내역을 추가하지 못했습니다: " + err.message);
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+$("goalEditBtn").addEventListener("click", () => {
+  const form = $("goalForm");
+  form.hidden = !form.hidden;
+  if (!form.hidden){
+    $("goalInput").value = monthlyGoal;
+    $("goalInput").focus();
+    $("goalInput").select();
+  }
+});
+$("goalCancel").addEventListener("click", () => { $("goalForm").hidden = true; });
+$("goalForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = Math.round(Number($("goalInput").value));
+  if (!isFinite(v) || v <= 0){
+    toast("목표 금액을 1원 이상으로 입력해 주세요");
+    return;
+  }
+  try{
+    await set(ref(db, "revenue_meta/monthlyGoal"), v);
+    $("goalForm").hidden = true;
+    toast("이번 달 목표를 " + fmtWon(v) + "로 바꿨습니다");
+    clearError();
+  }catch(err){
+    showError("목표 금액을 저장하지 못했습니다: " + err.message);
+  }
+});
+
+/* ── 7. 시작 ───────────────────────────────────────── */
+{
+  const n = new Date();
+  $("revDate").value = `${n.getFullYear()}-${two(n.getMonth() + 1)}-${two(n.getDate())}`;
+}
 $("chatInput").focus({ preventScroll: true });
 </script>
 </body>

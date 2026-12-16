@@ -8,9 +8,10 @@ Firebase **Realtime Database**로 실시간 동기화되는 팀 공유 오피스
 
 ## 기능
 
-1. **협업 보드(채팅)** — 작성자(형님 / 멋쟁이 / 뮤즈)를 고르고 메시지를 보내면 `/messages`에 즉시 저장되고, 다른 창·다른 기기에서 새로고침 없이 반영됩니다.
-2. **할 일 보드** — 제목·담당자·상태(대기 / 진행중 / 완료)를 추가하고, 상태를 바로 바꾸거나 삭제할 수 있습니다. `/tasks`에 실시간 동기화됩니다.
-3. **연동 정보 패널** — 오피스 주소, Realtime Database REST 주소, JSON 예시와 `curl` 예시를 접었다 펼 수 있습니다.
+1. **수익 대시보드** — 총 누적 수익 / 이번 달 수익 / 이번 달 목표 달성률을 실시간 집계합니다. 항목명·담당자(멋쟁이 / 멋쟁이강사 / 뮤즈 / 형님)·금액·메모·날짜로 수익 내역을 추가·삭제하면 `/revenue`에 저장되고, 목표 금액은 `/revenue_meta/monthlyGoal`(기본 1,000,000원)로 바꿀 수 있습니다.
+2. **협업 보드(채팅)** — 작성자(형님 / 멋쟁이 / 뮤즈)를 고르고 메시지를 보내면 `/messages`에 즉시 저장되고, 다른 창·다른 기기에서 새로고침 없이 반영됩니다.
+3. **할 일 보드** — 제목·담당자·상태(대기 / 진행중 / 완료)를 추가하고, 상태를 바로 바꾸거나 삭제할 수 있습니다. `/tasks`에 실시간 동기화됩니다.
+4. **연동 정보 패널** — 오피스 주소, Realtime Database REST 주소, JSON 예시와 `curl` 예시를 접었다 펼 수 있습니다.
 
 ## REST API (외부 도구 · 뮤즈 연동용)
 
@@ -20,6 +21,8 @@ DB=https://team-office-58ff9-default-rtdb.asia-southeast1.firebasedatabase.app
 # 읽기
 curl "$DB/messages.json"
 curl "$DB/tasks.json"
+curl "$DB/revenue.json"
+curl "$DB/revenue_meta/monthlyGoal.json"
 
 # 메시지 보내기
 curl -X POST "$DB/messages.json" -H 'Content-Type: application/json' \
@@ -31,13 +34,25 @@ curl -X POST "$DB/tasks.json" -H 'Content-Type: application/json' \
 
 # 할 일 상태 변경
 curl -X PATCH "$DB/tasks/<key>.json" -H 'Content-Type: application/json' -d '{"status":"완료"}'
+
+# 수익 추가
+curl -X POST "$DB/revenue.json" -H 'Content-Type: application/json' \
+  -d '{"title":"유튜브 쇼츠","owner":"멋쟁이","amount":15000,"note":"12월 정산","ts":1797388800000}'
+
+# 수익 내역 삭제
+curl -X DELETE "$DB/revenue/<key>.json"
+
+# 이번 달 목표 금액 변경
+curl -X PUT "$DB/revenue_meta/monthlyGoal.json" -H 'Content-Type: application/json' -d '1000000'
 ```
 
 ## 데이터 구조
 
 ```
-/messages/{pushId} = { author, text, ts }
-/tasks/{pushId}    = { title, owner, status, ts }
+/messages/{pushId}          = { author, text, ts }
+/tasks/{pushId}             = { title, owner, status, ts }
+/revenue/{pushId}           = { title, owner, amount, note, date, ts }
+/revenue_meta/monthlyGoal   = 1000000   // 이번 달 목표 금액(원)
 ```
 
 ## 보안 규칙
