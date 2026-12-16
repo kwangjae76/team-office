@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4f46e5">
+<title>우리 팀 오피스 · team-office</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
+<style>
+  :root{
+    --bg:#eef1f7;
+    --card:#ffffff;
+    --ink:#1d2433;
+    --ink-2:#5b6478;
+    --ink-3:#9099ad;
+    --line:#e3e7f0;
+    --accent:#4f46e5;
+    --accent-soft:#eef0ff;
+    --ok:#15a06a;
+    --warn:#c47f00;
+    --danger:#d5484d;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(19,28,48,.06), 0 8px 24px -12px rgba(19,28,48,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+
+  /* ── header ── */
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 18px}
+  .logo{
+    width:42px;height:42px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(140deg,#6366f1,#4f46e5 55%,#4338ca);
+    color:#fff;display:grid;place-items:center;font-size:21px;
+    box-shadow:0 6px 16px -6px rgba(79,70,229,.7);
+  }
+  .titles{flex:1 1 220px;min-width:0}
+  h1{margin:0;font-size:19px;letter-spacing:-.02em}
+  .sub{margin:2px 0 0;font-size:13px;color:var(--ink-3)}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--ink-2);
+    box-shadow:var(--shadow);white-space:nowrap;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#c9cfdd;flex:0 0 auto}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(21,160,106,.14)}
+  .dot.off{background:var(--danger);box-shadow:0 0 0 4px rgba(213,72,77,.14)}
+
+  /* ── layout ── */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .card-head{
+    display:flex;align-items:center;gap:10px;
+    padding:14px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(#fff,#fbfcff);
+  }
+  .card-head h2{margin:0;font-size:15.5px;letter-spacing:-.01em}
+  .card-head .count{
+    font-size:12px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border-radius:999px;padding:2px 9px;
+  }
+  .card-head .hint{margin-left:auto;font-size:12px;color:var(--ink-3)}
+
+  /* ── chat ── */
+  .chat-list{
+    padding:14px 16px;display:flex;flex-direction:column;gap:10px;
+    height:min(52vh,440px);min-height:230px;overflow-y:auto;
+    background:#fcfdff;scroll-behavior:smooth;
+  }
+  .empty{margin:auto;text-align:center;color:var(--ink-3);font-size:13.5px;line-height:1.7}
+  .empty b{display:block;font-size:26px;margin-bottom:6px}
+  .msg{display:flex;flex-direction:column;gap:3px;max-width:88%}
+  .msg.me{align-self:flex-end;align-items:flex-end}
+  .msg .meta{font-size:11.5px;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+  .msg .who{font-weight:700;color:var(--ink-2)}
+  .bubble{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:9px 13px;white-space:pre-wrap;word-break:break-word;
+    box-shadow:0 1px 1px rgba(19,28,48,.03);
+  }
+  .msg.me .bubble{background:var(--accent);border-color:var(--accent);color:#fff}
+  .msg.me .who{color:var(--accent)}
+  .msg .del{
+    border:0;background:none;color:var(--ink-3);cursor:pointer;
+    font-size:12px;line-height:1;padding:2px 3px;border-radius:6px;opacity:0;
+    transition:opacity .15s,background .15s;
+  }
+  .msg:hover .del,.msg:focus-within .del{opacity:1}
+  .msg .del:hover{background:#fdeaea;color:var(--danger)}
+
+  .composer{
+    display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);
+    background:#fff;align-items:stretch;
+  }
+  select,input[type=text]{
+    font:inherit;color:inherit;background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  select:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  select{flex:0 0 auto;font-size:13.5px;font-weight:600;padding-right:8px}
+  .composer input[type=text]{flex:1 1 auto;min-width:0}
+  button.btn{
+    font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;
+    border:0;border-radius:10px;padding:9px 16px;color:#fff;
+    background:var(--accent);transition:filter .15s,transform .05s;flex:0 0 auto;
+  }
+  button.btn:hover{filter:brightness(1.07)}
+  button.btn:active{transform:translateY(1px)}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  button.btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line);font-weight:600}
+  button.btn.ghost:hover{background:#f7f8fc;filter:none}
+
+  /* ── tasks ── */
+  .task-form{
+    display:grid;grid-template-columns:1fr auto auto auto;gap:8px;
+    padding:14px 16px;border-bottom:1px solid var(--line);background:#fcfdff;
+  }
+  @media (max-width:520px){ .task-form{grid-template-columns:1fr 1fr} .task-form input{grid-column:1/-1} }
+  .filters{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+  .chip{
+    font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    border-radius:999px;padding:5px 12px;
+  }
+  .chip[aria-pressed=true]{background:var(--accent-soft);border-color:#c9c9fb;color:var(--accent)}
+  .task-list{
+    padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;
+    height:min(52vh,440px);min-height:230px;overflow-y:auto;
+  }
+  .task{
+    display:flex;align-items:center;gap:10px;
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;
+  }
+  .task .body{flex:1 1 auto;min-width:0}
+  .task .t-title{font-weight:600;word-break:break-word}
+  .task .t-title.done{text-decoration:line-through;color:var(--ink-3)}
+  .task .t-meta{font-size:11.5px;color:var(--ink-3);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap}
+  .owner{
+    font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;
+    background:#f1f3f9;color:var(--ink-2);
+  }
+  .owner.형님{background:#fff2e6;color:#a45c00}
+  .owner.멋쟁이{background:#eef0ff;color:#4338ca}
+  .owner.뮤즈{background:#fdeef5;color:#a3216e}
+  .task select.status{font-size:12.5px;font-weight:700;padding:6px 8px;border-radius:999px}
+  .st-대기{color:var(--ink-2);background:#f4f6fa}
+  .st-진행중{color:var(--warn);background:#fff7e6;border-color:#ffe2a8}
+  .st-완료{color:var(--ok);background:#ecfaf3;border-color:#c3ecd9}
+  .task .del{
+    border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:15px;
+    line-height:1;padding:6px;border-radius:8px;
+  }
+  .task .del:hover{background:#fdeaea;color:var(--danger)}
+
+  /* ── link panel ── */
+  details.info{
+    margin-top:16px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+  }
+  details.info>summary{
+    cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:14.5px;
+    display:flex;align-items:center;gap:9px;
+  }
+  details.info>summary::-webkit-details-marker{display:none}
+  details.info>summary::after{content:"▾";margin-left:auto;color:var(--ink-3);transition:transform .2s}
+  details.info[open]>summary::after{transform:rotate(180deg)}
+  details.info>summary:hover{background:#fbfcff}
+  .info-body{padding:0 16px 18px;border-top:1px solid var(--line)}
+  .info-body h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:18px 0 7px}
+  .kv{display:grid;grid-template-columns:104px 1fr;gap:6px 10px;font-size:13.5px}
+  .kv dt{color:var(--ink-3);font-weight:600}
+  .kv dd{margin:0;word-break:break-all}
+  .kv dd a{color:var(--accent);text-decoration:none}
+  .kv dd a:hover{text-decoration:underline}
+  pre{
+    position:relative;margin:0;background:#10162a;color:#dbe3f7;border-radius:12px;
+    padding:20px 14px 12px;font-size:12.5px;line-height:1.65;overflow-x:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  pre .copy{
+    position:absolute;top:6px;right:6px;font:inherit;font-size:11.5px;font-weight:700;
+    cursor:pointer;border:1px solid #33405f;background:#1b2340;color:#c8d3ee;
+    border-radius:7px;padding:3px 9px;
+  }
+  pre .copy:hover{background:#26304f}
+  .note{
+    margin-top:14px;font-size:12.5px;line-height:1.7;color:var(--ink-2);
+    background:#fffaf0;border:1px solid #ffe6b8;border-radius:12px;padding:11px 13px;
+  }
+  .note b{color:#8a5a00}
+  code.inl{background:#f1f3f9;border-radius:5px;padding:1px 5px;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+
+  /* toast / banner */
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);
+    background:#1d2433;color:#fff;font-size:13px;font-weight:600;
+    padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #banner{
+    display:none;margin:0 0 14px;padding:12px 14px;border-radius:12px;
+    background:#fdeaea;border:1px solid #f6c9cb;color:#95272b;font-size:13px;font-weight:600;
+  }
+  #banner.show{display:block}
+  footer.foot{margin-top:18px;text-align:center;font-size:12px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo" aria-hidden="true">🏢</div>
+    <div class="titles">
+      <h1>우리 팀 오피스</h1>
+      <p class="sub">Firebase 실시간 동기화 · GitHub Pages</p>
+    </div>
+    <span class="pill"><span class="dot" id="netDot"></span><span id="netText">연결 확인 중…</span></span>
+  </header>
+
+  <div id="banner" role="alert"></div>
+
+  <div class="grid">
+
+    <!-- ───────── 협업 보드 / 채팅 ───────── -->
+    <section class="card" aria-labelledby="chatTitle">
+      <div class="card-head">
+        <h2 id="chatTitle">💬 협업 보드</h2>
+        <span class="count" id="msgCount">0</span>
+        <span class="hint">실시간</span>
+      </div>
+      <div class="chat-list" id="chatList" aria-live="polite">
+        <div class="empty" id="chatEmpty"><b>🙋</b>아직 메시지가 없습니다.<br>첫 메시지를 남겨 보세요.</div>
+      </div>
+      <form class="composer" id="chatForm" autocomplete="off">
+        <select id="chatAuthor" aria-label="작성자">
+          <option>형님</option>
+          <option>멋쟁이</option>
+          <option>뮤즈</option>
+        </select>
+        <input type="text" id="chatInput" placeholder="메시지를 입력하세요" aria-label="메시지" maxlength="1000">
+        <button class="btn" type="submit" id="chatSend">보내기</button>
+      </form>
+    </section>
+
+    <!-- ───────── 할 일 보드 ───────── -->
+    <section class="card" aria-labelledby="taskTitle">
+      <div class="card-head">
+        <h2 id="taskTitle">✅ 할 일 보드</h2>
+        <span class="count" id="taskCount">0</span>
+        <span class="hint">담당자·상태</span>
+      </div>
+      <form class="task-form" id="taskForm" autocomplete="off">
+        <input type="text" id="taskTitleInput" placeholder="할 일을 입력하세요" aria-label="할 일 제목" maxlength="200">
+        <select id="taskOwner" aria-label="담당자">
+          <option>형님</option>
+          <option>멋쟁이</option>
+          <option>뮤즈</option>
+        </select>
+        <select id="taskStatus" aria-label="상태">
+          <option>대기</option>
+          <option>진행중</option>
+          <option>완료</option>
+        </select>
+        <button class="btn" type="submit" id="taskAdd">추가</button>
+      </form>
+      <div class="filters" id="filters" role="group" aria-label="상태 필터">
+        <button class="chip" type="button" data-f="전체" aria-pressed="true">전체</button>
+        <button class="chip" type="button" data-f="대기" aria-pressed="false">대기</button>
+        <button class="chip" type="button" data-f="진행중" aria-pressed="false">진행중</button>
+        <button class="chip" type="button" data-f="완료" aria-pressed="false">완료</button>
+      </div>
+      <div class="task-list" id="taskList" aria-live="polite">
+        <div class="empty" id="taskEmpty"><b>📝</b>등록된 할 일이 없습니다.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ───────── 연동 정보 ───────── -->
+  <details class="info" id="infoPanel">
+    <summary>🔌 연동 정보 (주소 · REST API · JSON 예시)</summary>
+    <div class="info-body">
+      <h3>주소</h3>
+      <dl class="kv">
+        <dt>오피스 페이지</dt>
+        <dd><a id="officeUrl" href="./">./</a></dd>
+        <dt>Firebase 프로젝트</dt>
+        <dd>team-office <span style="color:var(--ink-3)">(ID: team-office-58ff9)</span></dd>
+        <dt>Realtime DB</dt>
+        <dd><a id="dbUrl" href="#" target="_blank" rel="noopener">—</a></dd>
+        <dt>메시지 REST</dt>
+        <dd><a id="msgRest" href="#" target="_blank" rel="noopener">—</a></dd>
+        <dt>할 일 REST</dt>
+        <dd><a id="taskRest" href="#" target="_blank" rel="noopener">—</a></dd>
+      </dl>
+
+      <h3>데이터 구조</h3>
+      <pre><button class="copy" type="button">복사</button><span class="code">// /messages/{pushId}
+{
+  "author": "멋쟁이",
+  "text": "환영합니다! 여기서 대화하면 모두에게 실시간으로 보입니다.",
+  "ts": 1797388800000
+}
+
+// /tasks/{pushId}
+{
+  "title": "주간 회의 자료 준비",
+  "owner": "형님",
+  "status": "대기",          // 대기 | 진행중 | 완료
+  "ts": 1797388800000
+}</span></pre>
+
+      <h3>REST API 예시 (뮤즈 · 외부 도구 연동용)</h3>
+      <pre><button class="copy" type="button">복사</button><span class="code" id="curlSample">—</span></pre>
+
+      <div class="note">
+        <b>보안 규칙 안내</b> — 지금은 <code class="inl">테스트 모드</code>라서 누구나 읽고 쓸 수 있습니다
+        (만료: 2027-01-15). 주소를 아는 사람이면 누구나 쓸 수 있으니, 실제로 오래 쓰려면
+        Firebase 콘솔 → Realtime Database → <b>규칙</b>에서 만료일을 늘리거나 인증 기반 규칙으로 바꿔 주세요.
+      </div>
+    </div>
+  </details>
+
+  <footer class="foot">team-office · Firebase Realtime Database + GitHub Pages</footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getDatabase, ref, onValue, push, set, update, remove, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+/* ── 1. Firebase 설정 ───────────────────────────────── */
+const firebaseConfig = {
+  apiKey: "AIzaSyB9X91uwfMtlGbMwMJZZFsEJ3NJH_yFgzc",
+  authDomain: "team-office-58ff9.firebaseapp.com",
+  databaseURL: "https://team-office-58ff9-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "team-office-58ff9",
+  storageBucket: "team-office-58ff9.firebasestorage.app",
+  messagingSenderId: "1056633629187",
+  appId: "1:1056633629187:web:30b9cbd21490a794f83c36"
+};
+const DB_URL = firebaseConfig.databaseURL;
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+/* ── 2. 작은 도우미들 ───────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+const msgList = $("chatList"), taskList = $("taskList");
+const banner = $("banner");
+
+let toastTimer = null;
+function toast(text){
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+function showError(text){
+  banner.textContent = text;
+  banner.classList.add("show");
+}
+function clearError(){ banner.classList.remove("show"); }
+
+function two(n){ return String(n).padStart(2, "0"); }
+function fmtTime(ms){
+  if (!ms) return "";
+  const d = new Date(ms);
+  if (isNaN(d.getTime())) return "";
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const hm = `${two(d.getHours())}:${two(d.getMinutes())}`;
+  if (sameDay) return hm;
+  return `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+}
+function fmtFull(ms){
+  if (!ms) return "";
+  const d = new Date(ms);
+  if (isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+function timeOf(v){
+  // 서버 타임스탬프(ms) 또는 클라이언트 보조값
+  return typeof v === "number" ? v : 0;
+}
+
+/* 연동 정보 패널 채우기 */
+$("officeUrl").textContent = location.href.split("?")[0].split("#")[0];
+$("officeUrl").href = location.href.split("?")[0].split("#")[0];
+const dbLink = $("dbUrl");
+dbLink.textContent = DB_URL.replace("https://", "");
+dbLink.href = DB_URL + "/.json";
+$("msgRest").textContent = DB_URL.replace("https://", "") + "/messages.json";
+$("msgRest").href = DB_URL + "/messages.json";
+$("taskRest").textContent = DB_URL.replace("https://", "") + "/tasks.json";
+$("taskRest").href = DB_URL + "/tasks.json";
+
+$("curlSample").textContent = `# 메시지 읽기
+curl '${DB_URL}/messages.json'
+
+# 메시지 보내기
+curl -X POST '${DB_URL}/messages.json' \\
+  -H 'Content-Type: application/json' \\
+  -d '{"author":"뮤즈","text":"뮤즈가 REST로 보낸 메시지","ts":${Date.now()}}'
+
+# 할 일 추가
+curl -X POST '${DB_URL}/tasks.json' \\
+  -H 'Content-Type: application/json' \\
+  -d '{"title":"자료 정리","owner":"뮤즈","status":"대기","ts":${Date.now()}}'
+
+# 할 일 상태 바꾸기 (key는 읽어 온 pushId)
+curl -X PATCH '${DB_URL}/tasks/<key>.json' \\
+  -H 'Content-Type: application/json' \\
+  -d '{"status":"완료"}'`;
+
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("pre .copy");
+  if (!btn) return;
+  const code = btn.parentElement.querySelector(".code").textContent;
+  try {
+    await navigator.clipboard.writeText(code);
+    btn.textContent = "복사됨";
+    setTimeout(() => (btn.textContent = "복사"), 1400);
+  } catch {
+    toast("복사 권한이 없어 선택해서 복사해 주세요");
+  }
+});
+
+/* ── 3. 연결 상태 ──────────────────────────────────── */
+onValue(ref(db, ".info/connected"), (snap) => {
+  const ok = snap.val() === true;
+  $("netDot").className = "dot " + (ok ? "on" : "off");
+  $("netText").textContent = ok ? "실시간 연결됨" : "연결 끊김";
+});
+
+/* ── 4. 협업 보드(채팅) ─────────────────────────────── */
+let messages = [];   // [{key, author, text, ts, clientTs}]
+
+const chatEmpty = $("chatEmpty");
+onValue(ref(db, "messages"), (snap) => {
+  const out = [];
+  snap.forEach((child) => {
+    const v = child.val() || {};
+    out.push({
+      key: child.key,
+      author: v.author || "알 수 없음",
+      text: v.text || "",
+      ts: timeOf(v.ts) || timeOf(v.clientTs)
+    });
+  });
+  out.sort((a, b) => a.ts - b.ts);
+  messages = out;
+  renderMessages();
+}, (err) => {
+  showError("메시지를 읽지 못했습니다: " + err.message + " (보안 규칙 만료 여부를 확인해 주세요)");
+});
+
+function renderMessages(){
+  $("msgCount").textContent = messages.length;
+  if (!messages.length){
+    chatEmpty.style.display = "";
+    return;
+  }
+  chatEmpty.style.display = "none";
+  const frag = document.createDocumentFragment();
+  const me = $("chatAuthor").value;
+  for (const m of messages){
+    const row = document.createElement("div");
+    row.className = "msg" + (m.author === me ? " me" : "");
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = m.author;
+    const time = document.createElement("span");
+    time.textContent = fmtTime(m.ts);
+    const del = document.createElement("button");
+    del.className = "del";
+    del.type = "button";
+    del.textContent = "✕";
+    del.title = "메시지 삭제";
+    del.setAttribute("aria-label", m.author + "의 메시지 삭제");
+    del.addEventListener("click", () => deleteMessage(m));
+    meta.append(who, time, del);
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = m.text;
+
+    row.append(meta, bubble);
+    frag.appendChild(row);
+  }
+  msgList.replaceChildren(frag);
+  msgList.scrollTop = msgList.scrollHeight;
+}
+
+async function deleteMessage(m){
+  if (!confirm("이 메시지를 삭제할까요?\n\n" + m.text.slice(0, 80))) return;
+  try{
+    await remove(ref(db, "messages/" + m.key));
+    toast("메시지를 삭제했습니다");
+    clearError();
+  }catch(err){
+    showError("삭제 실패: " + err.message);
+  }
+}
+
+$("chatForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const author = $("chatAuthor").value;
+  const btn = $("chatSend");
+  btn.disabled = true;
+  try{
+    const node = push(ref(db, "messages"));
+    await set(node, { author, text, ts: serverTimestamp(), clientTs: Date.now() });
+    input.value = "";
+    input.focus();
+    clearError();
+  }catch(err){
+    showError("메시지를 보내지 못했습니다: " + err.message);
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+$("chatAuthor").addEventListener("change", renderMessages);
+
+/* ── 5. 할 일 보드 ─────────────────────────────────── */
+const STATUSES = ["대기", "진행중", "완료"];
+let tasks = [];               // [{key, title, owner, status, ts}]
+let filter = "전체";
+
+const taskEmpty = $("taskEmpty");
+onValue(ref(db, "tasks"), (snap) => {
+  const out = [];
+  snap.forEach((child) => {
+    const v = child.val() || {};
+    out.push({
+      key: child.key,
+      title: v.title || "(제목 없음)",
+      owner: v.owner || "형님",
+      status: STATUSES.includes(v.status) ? v.status : "대기",
+      ts: timeOf(v.ts)
+    });
+  });
+  out.sort((a, b) => a.ts - b.ts);
+  tasks = out;
+  renderTasks();
+}, (err) => {
+  showError("할 일을 읽지 못했습니다: " + err.message + " (보안 규칙 만료 여부를 확인해 주세요)");
+});
+
+function renderTasks(){
+  const visible = filter === "전체" ? tasks : tasks.filter(t => t.status === filter);
+  $("taskCount").textContent = tasks.length;
+  if (!visible.length){
+    taskEmpty.style.display = "";
+    taskEmpty.innerHTML = tasks.length
+      ? "<b>🔍</b>이 상태의 할 일이 없습니다."
+      : "<b>📝</b>등록된 할 일이 없습니다.";
+    return;
+  }
+  taskEmpty.style.display = "none";
+
+  const frag = document.createDocumentFragment();
+  for (const t of visible){
+    const row = document.createElement("div");
+    row.className = "task";
+
+    const body = document.createElement("div");
+    body.className = "body";
+    const title = document.createElement("div");
+    title.className = "t-title" + (t.status === "완료" ? " done" : "");
+    title.textContent = t.title;
+    const meta = document.createElement("div");
+    meta.className = "t-meta";
+    const owner = document.createElement("span");
+    owner.className = "owner " + t.owner;
+    owner.textContent = t.owner;
+    const time = document.createElement("span");
+    time.textContent = fmtFull(t.ts);
+    meta.append(owner, time);
+    body.append(title, meta);
+
+    const status = document.createElement("select");
+    status.className = "status st-" + t.status;
+    status.setAttribute("aria-label", "상태 변경");
+    for (const s of STATUSES){
+      const o = document.createElement("option");
+      o.value = s; o.textContent = s; o.selected = s === t.status;
+      status.appendChild(o);
+    }
+    status.addEventListener("change", () => setStatus(t, status.value));
+
+    const del = document.createElement("button");
+    del.className = "del";
+    del.type = "button";
+    del.textContent = "✕";
+    del.title = "할 일 삭제";
+    del.setAttribute("aria-label", "할 일 삭제");
+    del.addEventListener("click", () => deleteTask(t));
+
+    row.append(body, status, del);
+    frag.appendChild(row);
+  }
+  taskList.replaceChildren(frag);
+}
+
+async function setStatus(t, status){
+  if (status === t.status) return;
+  try{
+    await update(ref(db, "tasks/" + t.key), { status, updatedTs: serverTimestamp() });
+    toast(`"${t.title}" → ${status}`);
+    clearError();
+  }catch(err){
+    showError("상태를 바꾸지 못했습니다: " + err.message);
+  }
+}
+
+async function deleteTask(t){
+  if (!confirm(`"${t.title}" 할 일을 삭제할까요?`)) return;
+  try{
+    await remove(ref(db, "tasks/" + t.key));
+    toast("할 일을 삭제했습니다");
+    clearError();
+  }catch(err){
+    showError("삭제 실패: " + err.message);
+  }
+}
+
+$("taskForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("taskTitleInput");
+  const title = input.value.trim();
+  if (!title){
+    input.focus();
+    return;
+  }
+  const owner = $("taskOwner").value;
+  const status = $("taskStatus").value;
+  const btn = $("taskAdd");
+  btn.disabled = true;
+  try{
+    const node = push(ref(db, "tasks"));
+    await set(node, { title, owner, status, ts: serverTimestamp() });
+    input.value = "";
+    input.focus();
+    clearError();
+    toast("할 일을 추가했습니다");
+  }catch(err){
+    showError("할 일을 추가하지 못했습니다: " + err.message);
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+$("filters").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  filter = chip.dataset.f;
+  for (const c of $("filters").querySelectorAll(".chip")){
+    c.setAttribute("aria-pressed", String(c === chip));
+  }
+  renderTasks();
+});
+
+/* ── 6. 시작 ───────────────────────────────────────── */
+$("chatInput").focus({ preventScroll: true });
+</script>
+</body>
+</html>
