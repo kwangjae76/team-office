@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app')",
+    "messages": {
+      "$id": {
+        ".write": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app') && newData.exists()",
+        ".validate": "newData.hasChildren(['author', 'text', 'ts'])"
+      }
+    },
+    "tasks": {
+      "$id": {
+        ".write": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app') && newData.exists()",
+        ".validate": "newData.hasChildren(['title', 'owner', 'status', 'ts'])"
+      }
+    },
+    "revenue": {
+      "$id": {
+        ".write": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app') && newData.exists()",
+        ".validate": "newData.hasChildren(['title', 'owner', 'amount', 'ts'])"
+      }
+    },
+    "revenue_meta": {
+      ".write": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app') && newData.exists()",
+      "monthlyGoal": {
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "materials": {
+      "$id": {
+        ".write": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app') && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'fileName', 'size', 'chunks', 'uploader', 'status', 'ts'])"
+      }
+    },
+    "material_chunks": {
+      "$id": {
+        "$chunk": {
+          ".write": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app') && newData.exists()",
+          ".validate": "newData.hasChildren(['data']) && newData.child('data').isString() && newData.child('data').val().length < 400000"
+        }
+      }
+    },
+    "material_confirmations": {
+      "$id": {
+        "$member": {
+          ".write": "auth != null && (auth.token.email === 'kwangjae76@gmail.com' || auth.token.email === 'kwangjae76+meotjaengi@gmail.com' || auth.token.email === 'mutjaengi.gangsa@team-office.app') && newData.exists()",
+          ".validate": "newData.hasChildren(['name', 'ts'])"
+        }
+      }
+    }
+  }
+}
