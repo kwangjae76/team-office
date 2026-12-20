@@ -297,6 +297,19 @@
   }
   #banner.show{display:block}
   footer.foot{margin-top:18px;text-align:center;font-size:12px;color:var(--ink-3)}
+
+  /* 로그인 */
+  .auth-card{max-width:440px;margin:26px auto}
+  .auth-form{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .auth-form input,.auth-form select{
+    padding:11px 13px;border:1px solid var(--line);border-radius:12px;
+    font-size:15px;background:#fff;color:var(--ink);width:100%;box-sizing:border-box;
+  }
+  .auth-btns{display:flex;gap:10px}
+  .auth-btns .btn{flex:1;padding:12px;font-size:15px}
+  .auth-note{font-size:12.5px;line-height:1.7;color:var(--ink-2);margin-top:4px}
+  .authbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 12px;font-size:13px;color:var(--ink-2)}
+  .authbar .who{font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -312,6 +325,38 @@
   </header>
 
   <div id="banner" role="alert"></div>
+
+  <!-- ───────── 로그인 / 가입 ───────── -->
+  <section class="card auth-card" id="authCard" aria-labelledby="authTitle">
+    <div class="card-head">
+      <h2 id="authTitle">🔐 팀 오피스 로그인</h2>
+    </div>
+    <form class="auth-form" id="authForm" autocomplete="on">
+      <select id="authName" aria-label="이름 (가입할 때 선택)">
+        <option>형님</option>
+        <option>멋쟁이</option>
+        <option>멋쟁이강사</option>
+        <option>뮤즈</option>
+      </select>
+      <input type="email" id="authEmail" placeholder="이메일" aria-label="이메일" autocomplete="email" required>
+      <input type="password" id="authPassword" placeholder="비밀번호 (6자 이상)" aria-label="비밀번호" autocomplete="current-password" required>
+      <div class="auth-btns">
+        <button class="btn" type="submit" id="loginBtn">로그인</button>
+        <button class="btn ghost" type="button" id="signupBtn">가입하기</button>
+      </div>
+      <p class="auth-note">
+        처음이면 이름·이메일·비밀번호를 정하고 <b>가입하기</b>를 눌러 주세요.
+        가입한 뒤에는 가입한 이메일을 멋쟁이강사에게 알려 주세요.
+        허용 목록에 등록되기 전에는 보드 내용이 보이지 않을 수 있습니다.
+      </p>
+    </form>
+  </section>
+
+  <div id="appMain" hidden>
+  <div class="authbar">
+    <span class="who" id="whoAmI"></span>
+    <button class="btn ghost small" type="button" id="logoutBtn">로그아웃</button>
+  </div>
 
   <!-- ───────── 수익 대시보드 ───────── -->
   <section class="card rev-card" aria-labelledby="revTitleHead">
@@ -380,9 +425,10 @@
         <div class="empty" id="chatEmpty"><b>🙋</b>아직 메시지가 없습니다.<br>첫 메시지를 남겨 보세요.</div>
       </div>
       <form class="composer" id="chatForm" autocomplete="off">
-        <select id="chatAuthor" aria-label="작성자">
+        <select id="chatAuthor" aria-label="작성자" disabled>
           <option>형님</option>
           <option>멋쟁이</option>
+          <option>멋쟁이강사</option>
           <option>뮤즈</option>
         </select>
         <input type="text" id="chatInput" placeholder="메시지를 입력하세요" aria-label="메시지" maxlength="1000">
@@ -402,6 +448,7 @@
         <select id="taskOwner" aria-label="담당자">
           <option>형님</option>
           <option>멋쟁이</option>
+          <option>멋쟁이강사</option>
           <option>뮤즈</option>
         </select>
         <select id="taskStatus" aria-label="상태">
@@ -480,12 +527,14 @@
       <pre><button class="copy" type="button">복사</button><span class="code" id="curlSample">—</span></pre>
 
       <div class="note">
-        <b>보안 규칙 안내</b> — 지금은 <code class="inl">테스트 모드</code>라서 누구나 읽고 쓸 수 있습니다
-        (만료: 2027-01-15). 주소를 아는 사람이면 누구나 쓸 수 있으니, 실제로 오래 쓰려면
-        Firebase 콘솔 → Realtime Database → <b>규칙</b>에서 만료일을 늘리거나 인증 기반 규칙으로 바꿔 주세요.
+        <b>보안 규칙 안내</b> — 계정 로그인 + 허용 목록 방식으로 잠그는 중입니다.
+        가입 후 이메일을 알려 주면 허용 목록에 등록해 드립니다.
+        REST로 연동할 때는 먼저 로그인해 토큰을 받고, 주소 뒤에 <code class="inl">?auth=토큰</code>을 붙여 주세요.
       </div>
     </div>
   </details>
+
+  </div><!-- /appMain -->
 
   <footer class="foot">team-office · Firebase Realtime Database + GitHub Pages</footer>
 </div>
@@ -497,6 +546,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import {
   getDatabase, ref, onValue, push, set, update, remove, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+  createUserWithEmailAndPassword, updateProfile, signOut,
+  setPersistence, browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 /* ── 1. Firebase 설정 ───────────────────────────────── */
 const firebaseConfig = {
@@ -569,34 +623,39 @@ $("revRest").href = DB_URL + "/revenue.json";
 $("goalRest").textContent = DB_URL.replace("https://", "") + "/revenue_meta/monthlyGoal.json";
 $("goalRest").href = DB_URL + "/revenue_meta/monthlyGoal.json";
 
-$("curlSample").textContent = `# 메시지 읽기
-curl '${DB_URL}/messages.json'
+$("curlSample").textContent = `# 0) 로그인해서 토큰 받기 (가입한 이메일·비밀번호)
+TOKEN=$(curl -s -X POST 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${firebaseConfig.apiKey}' \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"내이메일","password":"내비밀번호","returnSecureToken":true}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["idToken"])')
+
+# 메시지 읽기
+curl '${DB_URL}/messages.json?auth='$TOKEN
 
 # 메시지 보내기
-curl -X POST '${DB_URL}/messages.json' \\
+curl -X POST '${DB_URL}/messages.json?auth='$TOKEN \\
   -H 'Content-Type: application/json' \\
   -d '{"author":"뮤즈","text":"뮤즈가 REST로 보낸 메시지","ts":${Date.now()}}'
 
 # 할 일 추가
-curl -X POST '${DB_URL}/tasks.json' \\
+curl -X POST '${DB_URL}/tasks.json?auth='$TOKEN \\
   -H 'Content-Type: application/json' \\
   -d '{"title":"자료 정리","owner":"뮤즈","status":"대기","ts":${Date.now()}}'
 
 # 할 일 상태 바꾸기 (key는 읽어 온 pushId)
-curl -X PATCH '${DB_URL}/tasks/<key>.json' \\
+curl -X PATCH '${DB_URL}/tasks/<key>.json?auth='$TOKEN \\
   -H 'Content-Type: application/json' \\
   -d '{"status":"완료"}'
 
 # 수익 추가
-curl -X POST '${DB_URL}/revenue.json' \\
+curl -X POST '${DB_URL}/revenue.json?auth='$TOKEN \\
   -H 'Content-Type: application/json' \\
   -d '{"title":"유튜브 쇼츠","owner":"멋쟁이","amount":15000,"note":"12월 정산","ts":${Date.now()}}'
 
 # 수익 내역 삭제 (key는 읽어 온 pushId)
-curl -X DELETE '${DB_URL}/revenue/<key>.json'
+curl -X DELETE '${DB_URL}/revenue/<key>.json?auth='$TOKEN  # 삭제는 규칙에서 막혀 있습니다
 
 # 이번 달 목표 금액 바꾸기
-curl -X PUT '${DB_URL}/revenue_meta/monthlyGoal.json' \\
+curl -X PUT '${DB_URL}/revenue_meta/monthlyGoal.json?auth='$TOKEN \\
   -H 'Content-Type: application/json' \\
   -d '1000000'`;
 
@@ -614,17 +673,24 @@ document.addEventListener("click", async (e) => {
 });
 
 /* ── 3. 연결 상태 ──────────────────────────────────── */
-onValue(ref(db, ".info/connected"), (snap) => {
+const listeners = [];
+let listenersStarted = false;
+function startListeners(){
+  if (listenersStarted) return;
+  listenersStarted = true;
+  for (const fn of listeners) fn();
+}
+listeners.push(() => onValue(ref(db, ".info/connected"), (snap) => {
   const ok = snap.val() === true;
   $("netDot").className = "dot " + (ok ? "on" : "off");
   $("netText").textContent = ok ? "실시간 연결됨" : "연결 끊김";
-});
+}));
 
 /* ── 4. 협업 보드(채팅) ─────────────────────────────── */
 let messages = [];   // [{key, author, text, ts, clientTs}]
 
 const chatEmpty = $("chatEmpty");
-onValue(ref(db, "messages"), (snap) => {
+listeners.push(() => onValue(ref(db, "messages"), (snap) => {
   const out = [];
   snap.forEach((child) => {
     const v = child.val() || {};
@@ -639,8 +705,8 @@ onValue(ref(db, "messages"), (snap) => {
   messages = out;
   renderMessages();
 }, (err) => {
-  showError("메시지를 읽지 못했습니다: " + err.message + " (보안 규칙 만료 여부를 확인해 주세요)");
-});
+  showError("메시지를 읽지 못했습니다: " + err.message + " (허용 목록 등록 전이면 보이지 않을 수 있어요)");
+}));
 
 function renderMessages(){
   $("msgCount").textContent = messages.length;
@@ -723,7 +789,7 @@ let tasks = [];               // [{key, title, owner, status, ts}]
 let filter = "전체";
 
 const taskEmpty = $("taskEmpty");
-onValue(ref(db, "tasks"), (snap) => {
+listeners.push(() => onValue(ref(db, "tasks"), (snap) => {
   const out = [];
   snap.forEach((child) => {
     const v = child.val() || {};
@@ -739,8 +805,8 @@ onValue(ref(db, "tasks"), (snap) => {
   tasks = out;
   renderTasks();
 }, (err) => {
-  showError("할 일을 읽지 못했습니다: " + err.message + " (보안 규칙 만료 여부를 확인해 주세요)");
-});
+  showError("할 일을 읽지 못했습니다: " + err.message + " (허용 목록 등록 전이면 보이지 않을 수 있어요)");
+}));
 
 function renderTasks(){
   const visible = filter === "전체" ? tasks : tasks.filter(t => t.status === filter);
@@ -887,7 +953,7 @@ function revSortMs(r){
   return timeOf(r.ts) || timeOf(r.clientTs);
 }
 
-onValue(ref(db, "revenue"), (snap) => {
+listeners.push(() => onValue(ref(db, "revenue"), (snap) => {
   const out = [];
   snap.forEach((child) => {
     const v = child.val() || {};
@@ -906,16 +972,16 @@ onValue(ref(db, "revenue"), (snap) => {
   revenue = out;
   renderRevenue();
 }, (err) => {
-  showError("수익 내역을 읽지 못했습니다: " + err.message + " (보안 규칙 만료 여부를 확인해 주세요)");
-});
+  showError("수익 내역을 읽지 못했습니다: " + err.message + " (허용 목록 등록 전이면 보이지 않을 수 있어요)");
+}));
 
-onValue(ref(db, "revenue_meta/monthlyGoal"), (snap) => {
+listeners.push(() => onValue(ref(db, "revenue_meta/monthlyGoal"), (snap) => {
   const v = Number(snap.val());
   monthlyGoal = (snap.exists() && isFinite(v) && v > 0) ? v : 1000000;
   renderRevenue();
 }, (err) => {
   showError("목표 금액을 읽지 못했습니다: " + err.message);
-});
+}));
 
 function renderRevenue(){
   const now = new Date();
@@ -1067,7 +1133,82 @@ $("goalForm").addEventListener("submit", async (e) => {
   }
 });
 
-/* ── 7. 시작 ───────────────────────────────────────── */
+/* ── 7. 로그인 / 가입 ──────────────────────────────── */
+const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+function authErrorText(err){
+  const code = (err && err.code) || "";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found"))
+    return "이메일이나 비밀번호가 맞지 않아요.";
+  if (code.includes("email-already-in-use")) return "이미 가입된 이메일이에요. 로그인해 주세요.";
+  if (code.includes("weak-password")) return "비밀번호는 6자 이상으로 정해 주세요.";
+  if (code.includes("invalid-email")) return "이메일 형식을 확인해 주세요.";
+  if (code.includes("operation-not-allowed")) return "아직 가입이 열리지 않았어요. 잠시 뒤 다시 시도해 주세요.";
+  return "처리하지 못했습니다: " + (err.message || code);
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (user){
+    $("authCard").hidden = true;
+    $("appMain").hidden = false;
+    const name = user.displayName || user.email;
+    $("whoAmI").textContent = name + "님으로 로그인됨";
+    const sel = $("chatAuthor");
+    for (const o of sel.options){
+      if (o.value === name) sel.value = name;
+    }
+    clearError();
+    startListeners();
+    renderMessages();
+  } else {
+    $("authCard").hidden = false;
+    $("appMain").hidden = true;
+  }
+});
+
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("authEmail").value.trim();
+  const pw = $("authPassword").value;
+  $("loginBtn").disabled = true;
+  try{
+    await signInWithEmailAndPassword(auth, email, pw);
+    toast("로그인했어요");
+  }catch(err){
+    showError(authErrorText(err));
+  }finally{
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("signupBtn").addEventListener("click", async () => {
+  const email = $("authEmail").value.trim();
+  const pw = $("authPassword").value;
+  const name = $("authName").value;
+  if (!email || !pw){ toast("이메일과 비밀번호를 입력해 주세요"); return; }
+  $("signupBtn").disabled = true;
+  try{
+    const cred = await createUserWithEmailAndPassword(auth, email, pw);
+    await updateProfile(cred.user, { displayName: name });
+    $("whoAmI").textContent = name + "님으로 로그인됨";
+    const sel = $("chatAuthor");
+    for (const o of sel.options){ if (o.value === name) sel.value = name; }
+    renderMessages();
+    toast("가입했어요. 가입한 이메일을 멋쟁이강사에게 알려 주세요");
+  }catch(err){
+    showError(authErrorText(err));
+  }finally{
+    $("signupBtn").disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  toast("로그아웃했어요");
+});
+
+/* ── 8. 시작 ───────────────────────────────────────── */
 {
   const n = new Date();
   $("revDate").value = `${n.getFullYear()}-${two(n.getMonth() + 1)}-${two(n.getDate())}`;
